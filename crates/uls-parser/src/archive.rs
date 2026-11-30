@@ -3,6 +3,7 @@
 //! This module provides functionality to stream DAT files directly from
 //! ZIP archives without extracting to disk, minimizing I/O overhead.
 
+use std::borrow::Cow;
 use std::fs::File;
 use std::io::{BufReader, Read, Seek};
 use std::path::Path;
@@ -84,10 +85,12 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                let name = file.name().to_string();
-                if name.to_uppercase().ends_with(".DAT") {
-                    files.push(name);
-                }
+                files.extend(
+                    file.name()
+                        .ok()
+                        .filter(|name| name.to_uppercase().ends_with(".DAT"))
+                        .map(Cow::into_owned),
+                );
             }
         }
         files
@@ -98,7 +101,7 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                files.push(file.name().to_string());
+                files.extend(file.name().ok().map(Cow::into_owned));
             }
         }
         files
@@ -115,7 +118,7 @@ impl<R: Read + Seek> ZipExtractor<R> {
         // Try exact name first
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                if file.name() == name {
+                if file.name().is_ok_and(|entry| entry == name) {
                     return Some(i);
                 }
             }
@@ -125,7 +128,10 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let name_upper = name.to_uppercase();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                if file.name().to_uppercase() == name_upper {
+                if file
+                    .name()
+                    .is_ok_and(|entry| entry.to_uppercase() == name_upper)
+                {
                     return Some(i);
                 }
             }

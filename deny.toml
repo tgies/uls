@@ -15,7 +15,11 @@ all-features = true
 # --- Advisories (known vulnerabilities & unmaintained crates) ---
 
 [advisories]
-ignore = []
+ignore = [
+    # An unmaintained notice with no patched release. chrono types are part of
+    # the public API of uls-core.
+    { id = "RUSTSEC-2026-0543", reason = "chrono has no maintained release" },
+]
 
 # --- Licenses ---
 
