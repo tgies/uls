@@ -15,7 +15,7 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/tgies/uls"
 authors = ["tgies"]
-rust-version = "1.88"
+rust-version = "1.89"
 
 [workspace.dependencies]
 # Async runtime
@@ -43,9 +43,9 @@ tower = "0.5"
 tower-http = { version = "0.7", features = ["cors", "trace"] }
 
 # Database
-rusqlite = { version = "0.38", features = ["bundled", "backup"] }
+rusqlite = { version = "0.42", features = ["bundled", "backup"] }
 r2d2 = "0.8"
-r2d2_sqlite = "0.32"
+r2d2_sqlite = "0.37"
 
 # Date/time
 chrono = { version = "0.4", features = ["serde"] }
@@ -55,7 +55,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 # ZIP handling
-zip = "8.6"
+zip = "9.9"
 
 # Compression
 flate2 = "1.1"

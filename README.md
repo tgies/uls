@@ -99,7 +99,7 @@ cargo build --release
 
 ### Requirements
 
-- Rust 1.88+
+- Rust 1.89+
 
 ## Data Sources
 

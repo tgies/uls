@@ -84,9 +84,11 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                let name = file.name().to_string();
-                if name.to_uppercase().ends_with(".DAT") {
-                    files.push(name);
+                // An entry whose name does not decode is not listed.
+                if let Ok(name) = file.name() {
+                    if name.to_uppercase().ends_with(".DAT") {
+                        files.push(name.into_owned());
+                    }
                 }
             }
         }
@@ -98,7 +100,9 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                files.push(file.name().to_string());
+                if let Ok(name) = file.name() {
+                    files.push(name.into_owned());
+                }
             }
         }
         files
@@ -115,7 +119,7 @@ impl<R: Read + Seek> ZipExtractor<R> {
         // Try exact name first
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                if file.name() == name {
+                if file.name().is_ok_and(|entry| entry == name) {
                     return Some(i);
                 }
             }
@@ -125,7 +129,10 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let name_upper = name.to_uppercase();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                if file.name().to_uppercase() == name_upper {
+                if file
+                    .name()
+                    .is_ok_and(|entry| entry.to_uppercase() == name_upper)
+                {
                     return Some(i);
                 }
             }
