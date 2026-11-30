@@ -84,7 +84,7 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                // An entry whose name does not decode is not listed.
+                // zip decodes a name as UTF-8, or else as CP437.
                 if let Ok(name) = file.name() {
                     if name.to_uppercase().ends_with(".DAT") {
                         files.push(name.into_owned());
