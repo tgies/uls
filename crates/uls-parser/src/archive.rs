@@ -3,6 +3,7 @@
 //! This module provides functionality to stream DAT files directly from
 //! ZIP archives without extracting to disk, minimizing I/O overhead.
 
+use std::borrow::Cow;
 use std::fs::File;
 use std::io::{BufReader, Read, Seek};
 use std::path::Path;
@@ -84,12 +85,12 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                // zip decodes a name as UTF-8, or else as CP437.
-                if let Ok(name) = file.name() {
-                    if name.to_uppercase().ends_with(".DAT") {
-                        files.push(name.into_owned());
-                    }
-                }
+                files.extend(
+                    file.name()
+                        .ok()
+                        .filter(|name| name.to_uppercase().ends_with(".DAT"))
+                        .map(Cow::into_owned),
+                );
             }
         }
         files
@@ -100,9 +101,7 @@ impl<R: Read + Seek> ZipExtractor<R> {
         let mut files = Vec::new();
         for i in 0..self.archive.len() {
             if let Ok(file) = self.archive.by_index(i) {
-                if let Ok(name) = file.name() {
-                    files.push(name.into_owned());
-                }
+                files.extend(file.name().ok().map(Cow::into_owned));
             }
         }
         files
